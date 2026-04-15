@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DS Learning Platform - PDF Mode</title>
+    <style>
+        :root {
+            --primary: #1e40af;
+            --bg: #f1f5f9;
+            --sidebar-w: 300px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: var(--bg);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            padding: 25px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--bg);
+        }
+
+        .lecture-link {
+            padding: 15px 25px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+            transition: 0.2s;
+        }
+
+        .lecture-link:hover { background: #f8fafc; }
+        .lecture-link.active {
+            background: #dbeafe;
+            border-left: 5px solid var(--primary);
+            font-weight: 600;
+        }
+
+        /* Main View */
+        .viewer-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .pdf-frame {
+            width: 100%;
+            height: 55%; /* Биіктігі сәл азайтылды */
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            background: white;
+        }
+
+        .assignment-panel {
+            flex: 1;
+            margin-top: 20px;
+            background: #f0fdf4;
+            border: 1px solid #dcfce7;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        h2 { margin-top: 0; color: #166534; font-size: 1.1rem; }
+
+        /* Тапсырманы жүктеп алу стилі */
+        .download-box {
+            background: #dcfce7;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .download-btn {
+            background: #16a34a;
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .upload-group {
+            margin-top: 15px;
+            background: white;
+            padding: 15px;
+            border: 1px dashed #22c55e;
+            border-radius: 8px;
+        }
+        
+        .file-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #166534;
+        }
+
+        .submit-btn {
+            margin-top: 10px;
+            padding: 10px 25px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="header">Data Science Course</div>
+        <div id="menu"></div>
+    </div>
+
+    <div class="viewer-container">
+        <embed id="pdfViewer" src="" type="application/pdf" class="pdf-frame">
+        
+        <div id="taskArea" class="assignment-panel" style="display: none;">
+            <h2>📝 Practical Assignment</h2>
+            
+            <div class="download-box">
+                <span id="taskName" style="color: #166534; font-weight: 500;">Lab Work Template</span>
+                <a id="downloadLink" href="#" class="download-btn" download>📥 Download .docx</a>
+            </div>
+
+            <p id="taskText" style="font-size: 0.9rem; color: #475569; margin-bottom: 15px;"></p>
+            
+            <form action="https://formspree.io/f/your_id_here" method="POST" enctype="multipart/form-data">
+                <textarea name="student_comment" style="width: 100%; height: 50px; border-radius: 8px; border: 1px solid #ccc; padding: 10px; box-sizing: border-box;" placeholder="Comments for the teacher..."></textarea>
+                
+                <div class="upload-group">
+                    <label class="file-label">📤 Upload your completed Lab (.docx, .pdf):</label>
+                    <input type="file" name="submission_file" accept=".doc, .docx, .pdf" required>
+                </div>
+
+                <button type="submit" class="submit-btn">Submit to Teacher</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const lectures = [
+    {
+        title: "Session 01 - Data visualization & Measures of central tendency",
+        file: "Session_01_Data_Visualization_Central_Tendency.pdf",
+        labFile: "Lab_00_Excel_basics.docx",
+        task: "Download the lab file and calculate basic statistics for the provided dataset."
+    },
+    {
+        title: "Session 02 - Dispersion measures",
+        file: "Session_02_Dispersion_Measures.pdf",
+        labFile: "Session_01_central_tendencies_and_dispersion_measures - mac.docx",
+        task: "Analyze variance and standard deviation using the Word template."
+    },
+    {
+        title: "Session 03 - Discrete probability distributions",
+        file: "Session_03_Discrete_Probability_Distributions.pdf",
+        labFile: "Labo_03_Central_tendency_python_assignment.ipynb",
+        task: "Identify Normal and Binomial distributions in the given data samples."
+    },
+    {
+        title: "Session 04 - Continuous Probability Distributions",
+        file: "Session_04_Continuoius_Probability_Distributions_Slides.pdf",
+        labFile: "Session_03_Discrete_probability_distribution_demo.docx",
+        task: "Perform T-tests and P-value analysis as described in the lab work."
+    },
+    {
+        title: "Session 05- Correlation & Linear Regression",
+        file: "Session_05_Correlation_Linear_Regression_Slides.pdf",
+        labFile: "Labo_06_python_for_data_science_Demo.ipynb",
+        task: "Complete the Python coding exercises in the attached Word document."
+    },
+    {
+        title: "Session 06 - Stationary Time series",
+        file: "Session_06_Stationary_Time_Series.pdf",
+        labFile:"Lab_06_Correlation_Linear_Regression_assignment.docx",
+        task: "Handle missing values and duplicates using the provided dataset instructions."
+    },
+    {
+        title: "Session 07 - Non-stationary Time series",
+        file: "Session_07_Non-Stationary_Time_Series.pdf",
+        labFile:"Lab_7_Stationairy Timeseries.docx",
+        task: "Create visual charts and find correlations within the sample data."
+    },
+    {
+        title: "Session 08 - Inconsistent data",
+        file: "Session_08_Inconsistent_data_Slides.pdf",
+        labFile: "Lab_08_Non_stationary_time_series.docx",
+        task: "Build your first predictive model based on the lab assignment instructions."
+    },
+    {
+        title: "Labo_09_inconsistent_data.zip",
+        file: "Labo_09_inconsistent_data_assignment.ipynb",
+        labFile: "Labo_09_Data_Preprocessing_solutions (1).ipynb",
+        task: "Classify data into categories using the logic explained in the PDF."
+    },
+    {
+        title: "Exam information",
+        file: "Exam_Information_Data_Science.pdf",
+        labFile:"Lab_10_repetition.docx",
+        task: "Group similar data points using the K-Means algorithm tasks in the lab file."
+    }
+];
+
+        const menu = document.getElementById('menu');
+        const viewer = document.getElementById('pdfViewer');
+        const taskArea = document.getElementById('taskArea');
+        const taskText = document.getElementById('taskText');
+        const downloadLink = document.getElementById('downloadLink');
+
+        lectures.forEach((lec, i) => {
+            const div = document.createElement('div');
+            div.className = 'lecture-link';
+            div.innerText = lec.title;
+            div.onclick = () => {
+                document.querySelectorAll('.lecture-link').forEach(el => el.classList.remove('active'));
+                div.classList.add('active');
+                
+                viewer.src = lec.file;
+                taskArea.style.display = 'block';
+                taskText.innerText = lec.task;
+                
+                // Тапсырманы жүктеу сілтемесін жаңарту
+                downloadLink.href = lec.labFile;
+            };
+            menu.appendChild(div);
+        });
+    </script>
+</body>
+</html>
